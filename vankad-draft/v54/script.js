@@ -87,3 +87,28 @@ zones.forEach((card,i)=>{
  link.onclick=()=>{const msg=form.elements.Message,line='Zone à protéger : '+name+'.';if(!msg.value.includes(line))msg.value=[msg.value,line].filter(Boolean).join('\n');form.elements.Objet.value="Obtenir un devis"};
  btn.onclick=()=>zones.forEach((c,j)=>{c.hidden=j!==i;switcher.children[j].setAttribute('aria-pressed',String(j===i))});
 });switcher.firstElementChild.click();
+
+/* Lecture unique : la scène reste sur la dernière image, sans retour brusque. */
+const heroVideo=document.querySelector('.hero-motion');
+const motionButton=document.querySelector('.hero-motion-button');
+const motionPreference=matchMedia('(prefers-reduced-motion: reduce)');
+let motionTag='play';
+function showMotionControl(state){
+ motionTag=state;
+ motionButton.setAttribute('aria-label',{play:'Lire la vidéo',pause:'Mettre la vidéo en pause',replay:'Rejouer la vidéo'}[state]);
+ motionButton.dataset.state=state;
+ motionButton.firstElementChild.textContent={play:'▶',pause:'',replay:'↻'}[state];
+}
+async function playHero(){
+ if(!heroVideo.hasAttribute('src'))heroVideo.src=heroVideo.dataset.src;
+ if(heroVideo.ended)heroVideo.currentTime=0;
+ try{await heroVideo.play()}catch{if(heroVideo.paused)showMotionControl('play')}
+}
+heroVideo.addEventListener('playing',()=>{heroVideo.parentElement.classList.add('is-playing');showMotionControl('pause')});
+heroVideo.addEventListener('pause',()=>showMotionControl(heroVideo.ended?'replay':'play'));
+heroVideo.addEventListener('ended',()=>showMotionControl('replay'));
+heroVideo.addEventListener('error',()=>{heroVideo.parentElement.classList.remove('is-playing');motionButton.hidden=true});
+motionButton.addEventListener('click',()=>{if(motionTag==='pause')heroVideo.pause();else playHero()});
+motionPreference.addEventListener('change',()=>{if(motionPreference.matches)heroVideo.pause()});
+motionButton.hidden=false;
+if(!motionPreference.matches&&!navigator.connection?.saveData)playHero();

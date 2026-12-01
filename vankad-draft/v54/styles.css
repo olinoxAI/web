@@ -128,3 +128,20 @@ body{color:var(--ink)}.site-header{height:74px}.main-nav{font-size:.87rem}.slide
 main section h2,.contact-main h2,#realisations h2,.extra h2,.protect h2,.performance h2,.expertise h2,.trades h2,.faq h2,.weight-panel h2{font:750 clamp(1.45rem,2.1vw,2.15rem)/1.14 system-ui,sans-serif;text-transform:none;letter-spacing:-.035em}.switchable h3,.trade-grid h3,.expertise-grid h3{font-size:clamp(1.15rem,1.55vw,1.45rem)}
 .contact-main.procontact{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);align-items:center;gap:clamp(2rem,6vw,6rem);padding-block:clamp(2.4rem,4vw,4rem)}.invitation p:not(.eyebrow){color:#e0e9df;max-width:44ch}.invitation>a{display:block;width:fit-content;margin-top:.5rem;text-underline-offset:.2em}.invitation>a:first-of-type{font-size:1.3rem;font-weight:650}.procontact form{display:grid;gap:.85rem;background:#fffefa;border:0;border-top:4px solid #ffa12e;border-radius:12px;padding:clamp(1.2rem,2.5vw,2rem)}.procontact form[hidden]{display:none}.profields{display:grid;grid-template-columns:1fr 1fr;gap:1rem}.procontact form label{display:block;font-weight:650;margin:0;font-size:.95rem}.procontact form :is(input,textarea,select){display:block;width:100%;margin-top:.35rem;border:1px solid #aeb8af;background:#fff;padding:.7rem;border-radius:6px;color:#19281f}.procontact form small{font-weight:400;color:#556255}.procontact button{justify-self:start;font-size:1rem}
 @media(max-width:720px){.opening{min-height:0}.contact-main.procontact{grid-template-columns:1fr}.profields{grid-template-columns:1fr}.procontact button{width:100%;justify-content:center}}
+
+/* Le travelling se superpose à la photo, qui sert d'image de secours. */
+.cover .hero-motion{position:absolute;inset:0 0 0 auto;width:79%;height:100%;object-fit:cover;object-position:center 55%;visibility:hidden;pointer-events:none}
+.cover.is-playing .hero-motion{visibility:visible}
+.cover figcaption{right:calc(4% + 3.25rem)}
+.cover .hero-motion-button{position:absolute;bottom:1.55rem;right:4%;z-index:2;display:grid;place-items:center;min-width:44px;min-height:44px;border:1px solid #fff9;border-radius:4px;background:#151b18ed;color:white;cursor:pointer;font:700 1rem/1 system-ui,sans-serif}
+.cover .hero-motion-button:hover{background:#ffab4a;color:#151b18}
+.cover .hero-motion-button:focus-visible{outline:2px solid #ffab4a;outline-offset:3px}
+.opening:has(.hero-motion-button:not([hidden])) .pitch{position:relative;z-index:1;pointer-events:none}
+.opening:has(.hero-motion-button:not([hidden])) .pitch a{pointer-events:auto}
+.opening:has(.hero-motion-button:not([hidden])) .cover{z-index:0}
+@media(max-width:720px){
+ .cover .hero-motion{width:100%}
+ .cover .hero-motion-button{right:.7rem;bottom:.6rem}
+ .cover figcaption{right:3.85rem;max-width:calc(100% - 4.55rem)}
+}
+.hero-motion-button[data-state="pause"] span{display:block;width:11px;height:13px;border-inline:3px solid currentColor}
