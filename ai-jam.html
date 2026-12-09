@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Jam Session</title>
+<style>
+* { box-sizing: border-box; }
+html, body { margin: 0; background: #fff; color: #000; }
+body { font: 13px Arial, Helvetica, sans-serif; }
+.player { width: 100%; max-width: 760px; margin: auto; padding: 10px 12px; }
+.heading { font-size: 13px; font-weight: 600; margin: 0 0 8px; }
+.controls { display: flex; align-items: center; gap: 12px; }
+#play { border: 0; background: #000; color: #fff; border-radius: 50%; width: 34px; height: 34px; flex: 0 0 34px; cursor: pointer; display: grid; place-items: center; padding: 0; }
+#play svg { width: 14px; height: 14px; fill: currentColor; }
+.timeline { flex: 1; min-width: 0; }
+#seek { display: block; width: 100%; margin: 0; height: 14px; appearance: none; -webkit-appearance: none; background: transparent; cursor: pointer; }
+#seek::-webkit-slider-runnable-track { height: 3px; background: linear-gradient(to right,#000 0 var(--progress,0%),#ddd var(--progress,0%) 100%); }
+#seek::-moz-range-track { height: 3px; background: #ddd; }
+#seek::-moz-range-progress { height: 3px; background: #000; }
+#seek::-webkit-slider-thumb { appearance: none; -webkit-appearance: none; width: 9px; height: 9px; margin-top: -3px; border-radius: 50%; background: #000; }
+#seek::-moz-range-thumb { border: none; width: 9px; height: 9px; border-radius: 50%; background: #000; }
+.times { display: flex; justify-content: space-between; color: #555; font-size: 10px; font-variant-numeric: tabular-nums; margin-top: 2px; }
+#status { margin: 2px 0 0 46px; font-size: 10px; color: #555; }
+button:focus-visible, input:focus-visible { outline: 2px solid #000; outline-offset: 3px; }
+</style>
+</head>
+<body>
+<main class="player">
+  <h1 class="heading">AI Jam Session · Treblo &amp; Lyria</h1>
+  <audio id="audio" src="musicbattle/AIJam.wav" preload="metadata"></audio>
+  <div class="controls">
+    <button id="play" type="button" aria-label="Play"><svg viewBox="0 0 16 16" aria-hidden="true"><path id="symbol" d="M4 2 L14 8 L4 14 Z"/></svg></button>
+    <div class="timeline">
+      <input id="seek" type="range" min="0" max="1000" value="0" step="1" aria-label="Playback position" disabled>
+      <div class="times"><span id="current">0:00</span><span id="duration">--:--</span></div>
+    </div>
+  </div>
+  <p id="status" role="status" hidden></p>
+</main>
+<script>
+const audio = document.getElementById('audio');
+const play = document.getElementById('play');
+const symbol = document.getElementById('symbol');
+const seek = document.getElementById('seek');
+const current = document.getElementById('current');
+const duration = document.getElementById('duration');
+const status = document.getElementById('status');
+const format = t => Number.isFinite(t) ? Math.floor(t/60) + ':' + String(Math.floor(t%60)).padStart(2,'0') : '--:--';
+function update() {
+  const valid = Number.isFinite(audio.duration) && audio.duration > 0;
+  const p = valid ? audio.currentTime / audio.duration : 0;
+  seek.disabled = !valid;
+  seek.value = p * 1000;
+  seek.style.setProperty('--progress', (p*100)+'%');
+  current.textContent = format(audio.currentTime);
+  duration.textContent = format(audio.duration);
+  seek.setAttribute('aria-valuetext', current.textContent + ' of ' + duration.textContent);
+}
+function updateButton() {
+  const paused = audio.paused || audio.ended;
+  play.setAttribute('aria-label', paused ? 'Play' : 'Pause');
+  symbol.setAttribute('d', paused ? 'M4 2 L14 8 L4 14 Z' : 'M3 2 H6 V14 H3 Z M10 2 H13 V14 H10 Z');
+}
+function showError() { status.hidden = false; status.textContent = 'Audio unavailable. Check the audio file.'; }
+play.addEventListener('click', async () => {
+  if (!audio.paused && !audio.ended) { audio.pause(); return; }
+  try { if (audio.ended) audio.currentTime = 0; await audio.play(); status.hidden = true; }
+  catch { showError(); }
+});
+seek.addEventListener('input', () => {
+  if (Number.isFinite(audio.duration) && audio.duration > 0) { audio.currentTime = Number(seek.value)/1000 * audio.duration; update(); }
+});
+['loadedmetadata','durationchange','timeupdate','seeked'].forEach(event => audio.addEventListener(event, update));
+['play','pause','ended'].forEach(event => audio.addEventListener(event, updateButton));
+audio.addEventListener('error', showError);
+update(); updateButton();
+</script>
+</body>
+</html>
